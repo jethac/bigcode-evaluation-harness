@@ -47,7 +47,7 @@ def parse_args():
     parser.add_argument(
         "--modeltype",
         default="causal",
-        help="AutoModel to use, it can be causal or seq2seq",
+        help="AutoModel to use, it can be causal, seq2seq, or image-text-to-text",
     )
     parser.add_argument(
         "--peft_model",
@@ -297,6 +297,18 @@ def main():
                 args.model,
                 **model_kwargs,
             )
+        elif args.modeltype == "image-text-to-text":
+            try:
+                from transformers import AutoModelForImageTextToText
+            except ImportError as exc:
+                raise ImportError(
+                    "modeltype=image-text-to-text requires a transformers version "
+                    "with AutoModelForImageTextToText support."
+                ) from exc
+            model = AutoModelForImageTextToText.from_pretrained(
+                args.model,
+                **model_kwargs,
+            )
         elif args.modeltype == "seq2seq":
             warnings.warn(
                 "Seq2Seq models have only been tested for HumanEvalPack & CodeT5+ models."
@@ -307,7 +319,7 @@ def main():
             )
         else:
             raise ValueError(
-                f"Non valid modeltype {args.modeltype}, choose from: causal, seq2seq"
+                f"Non valid modeltype {args.modeltype}, choose from: causal, seq2seq, image-text-to-text"
             )
 
         if args.peft_model:
